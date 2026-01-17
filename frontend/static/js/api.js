@@ -40,8 +40,26 @@ const api = {
         });
 
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || '백테스트 실행에 실패했습니다');
+            let errorMessage = 'Failed to run backtest';
+            try {
+                const error = await response.json();
+                // Handle different error formats
+                if (typeof error.detail === 'string') {
+                    errorMessage = error.detail;
+                } else if (Array.isArray(error.detail)) {
+                    // Validation errors from FastAPI
+                    errorMessage = error.detail.map(err =>
+                        `${err.loc.join('.')}: ${err.msg}`
+                    ).join(', ');
+                } else if (error.detail && typeof error.detail === 'object') {
+                    errorMessage = JSON.stringify(error.detail);
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+            } catch (e) {
+                errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+            }
+            throw new Error(errorMessage);
         }
 
         return response.json();

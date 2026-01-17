@@ -1,33 +1,39 @@
 /**
- * 메인 애플리케이션 로직
+ * Main application logic
  */
 
-// 전역 변수: 전략 정보 저장
+// Global variables
 let strategiesData = {};
+let currentResults = null;
 
-// 앱 초기화
+// App initialization
 document.addEventListener('DOMContentLoaded', async () => {
     await loadSymbols();
     await loadStrategies();
+    setupNavigation();
+    setupStrategyNavigation();
+    setupSettingsPanel();
     setupFormSubmission();
     setupStrategyChange();
     setupModal();
+    setupTimeFilters();
 });
 
 /**
- * 사용 가능한 종목을 드롭다운에 로드
+ * Load available symbols into dropdowns
  */
 async function loadSymbols() {
     try {
         const symbols = await api.getSymbols();
 
-        // 모든 종목 선택 요소 업데이트
+        // Update all symbol select elements
         const selects = [
             document.getElementById('symbol'),
             document.getElementById('technicalSymbol'),
             document.getElementById('buyHoldSymbol'),
             document.getElementById('infiniteBuySymbol'),
-            document.getElementById('sevenSplitSymbol')
+            document.getElementById('sevenSplitSymbol'),
+            document.getElementById('headerSymbol')
         ];
 
         selects.forEach(select => {
@@ -40,19 +46,22 @@ async function loadSymbols() {
                     select.appendChild(option);
                 });
 
-                // 기본값을 AAPL로 설정
+                // Set default to AAPL
                 if (symbols.includes('AAPL')) {
                     select.value = 'AAPL';
                 }
             }
         });
+
+        // Sync header symbol with strategy fields
+        setupSymbolSync();
     } catch (error) {
-        showError('종목 로드 실패: ' + error.message);
+        showError('Failed to load symbols: ' + error.message);
     }
 }
 
 /**
- * 사용 가능한 전략을 드롭다운에 로드
+ * Load available strategies into dropdown
  */
 async function loadStrategies() {
     try {
@@ -61,10 +70,10 @@ async function loadStrategies() {
 
         select.innerHTML = '';
 
-        // 전역 변수에 전략 정보 저장
+        // Store strategies data globally
         strategiesData = strategies;
 
-        // 전략 드롭다운 채우기
+        // Populate strategy dropdown
         for (const [key, info] of Object.entries(strategies)) {
             const option = document.createElement('option');
             option.value = key;
@@ -72,31 +81,216 @@ async function loadStrategies() {
             select.appendChild(option);
         }
 
-        // 기본 전략 선택
+        // Set default strategy
         if (strategies['dca']) {
             select.value = 'dca';
             updateStrategyFields('dca');
         }
+
+        // Populate strategy library page
+        populateStrategyLibrary(strategies);
     } catch (error) {
-        showError('전략 로드 실패: ' + error.message);
+        showError('Failed to load strategies: ' + error.message);
     }
 }
 
 /**
- * 전략 변경 시 필드 업데이트
+ * Setup navigation between pages
+ */
+function setupNavigation() {
+    const navItems = document.querySelectorAll('.nav-item[data-page]');
+    const pages = document.querySelectorAll('.page');
+
+    console.log('Setting up navigation. Nav items:', navItems.length, 'Pages:', pages.length);
+
+    navItems.forEach((item, index) => {
+        const targetPage = item.getAttribute('data-page');
+        console.log(`Nav item ${index}: data-page="${targetPage}"`);
+
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            console.log('Clicked nav item:', targetPage);
+
+            // Update active nav item (only for page items)
+            navItems.forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+
+            // Show target page
+            pages.forEach(page => {
+                const pageId = page.id;
+                console.log(`Checking page: ${pageId} vs ${targetPage}Page`);
+
+                if (pageId === targetPage + 'Page') {
+                    page.style.display = 'block';
+                    page.classList.add('active');
+                    console.log('Showing page:', pageId);
+                } else {
+                    page.style.display = 'none';
+                    page.classList.remove('active');
+                }
+            });
+        });
+    });
+}
+
+/**
+ * Setup strategy navigation (sidebar strategy items)
+ */
+function setupStrategyNavigation() {
+    const strategyItems = document.querySelectorAll('.strategy-item');
+    const strategySelect = document.getElementById('strategyType');
+    const headerSymbolSelect = document.getElementById('headerSymbol');
+
+    strategyItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            const strategyType = item.getAttribute('data-strategy');
+
+            console.log('Clicked strategy:', strategyType);
+
+            // Update active state (only for strategy items)
+            strategyItems.forEach(s => s.classList.remove('active'));
+            item.classList.add('active');
+
+            // Update strategy dropdown
+            if (strategySelect && strategyType) {
+                strategySelect.value = strategyType;
+                updateStrategyFields(strategyType);
+
+                // Sync header symbol with strategy's symbol field
+                syncSymbolToHeader(strategyType);
+            }
+        });
+    });
+}
+
+/**
+ * Sync symbol field to header based on strategy type
+ */
+function syncSymbolToHeader(strategyType) {
+    const headerSymbol = document.getElementById('headerSymbol');
+    let symbolValue = 'AAPL'; // default
+
+    switch(strategyType) {
+        case 'dca':
+            symbolValue = document.getElementById('symbol')?.value || 'AAPL';
+            break;
+        case 'buy_hold':
+            symbolValue = document.getElementById('buyHoldSymbol')?.value || 'AAPL';
+            break;
+        case 'infinite_buy':
+            symbolValue = document.getElementById('infiniteBuySymbol')?.value || 'AAPL';
+            break;
+        case 'seven_split':
+            symbolValue = document.getElementById('sevenSplitSymbol')?.value || 'AAPL';
+            break;
+        default:
+            symbolValue = document.getElementById('technicalSymbol')?.value || 'AAPL';
+    }
+
+    if (headerSymbol) {
+        headerSymbol.value = symbolValue;
+    }
+}
+
+/**
+ * Setup settings panel open/close
+ */
+function setupSettingsPanel() {
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const closeBtn = document.getElementById('closeSettings');
+
+    settingsBtn.addEventListener('click', () => {
+        settingsPanel.classList.add('open');
+    });
+
+    closeBtn.addEventListener('click', () => {
+        settingsPanel.classList.remove('open');
+    });
+
+    // Close on click outside
+    document.addEventListener('click', (e) => {
+        if (!settingsPanel.contains(e.target) &&
+            e.target !== settingsBtn &&
+            !settingsBtn.contains(e.target) &&
+            settingsPanel.classList.contains('open')) {
+            settingsPanel.classList.remove('open');
+        }
+    });
+}
+
+/**
+ * Sync header symbol selector with strategy fields
+ */
+function setupSymbolSync() {
+    const headerSymbol = document.getElementById('headerSymbol');
+    const strategyType = document.getElementById('strategyType');
+
+    // Update strategy fields when header symbol changes
+    headerSymbol.addEventListener('change', (e) => {
+        const symbol = e.target.value;
+        const strategy = strategyType.value;
+
+        // Update appropriate symbol field based on strategy
+        if (strategy === 'dca') {
+            document.getElementById('symbol').value = symbol;
+        } else if (strategy === 'buy_hold') {
+            document.getElementById('buyHoldSymbol').value = symbol;
+        } else if (strategy === 'infinite_buy') {
+            document.getElementById('infiniteBuySymbol').value = symbol;
+        } else if (strategy === 'seven_split') {
+            document.getElementById('sevenSplitSymbol').value = symbol;
+        } else {
+            document.getElementById('technicalSymbol').value = symbol;
+        }
+    });
+
+    // Update header symbol when strategy symbol fields change
+    const symbolFields = [
+        'symbol', 'technicalSymbol', 'buyHoldSymbol',
+        'infiniteBuySymbol', 'sevenSplitSymbol'
+    ];
+
+    symbolFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.addEventListener('change', (e) => {
+                headerSymbol.value = e.target.value;
+            });
+        }
+    });
+}
+
+/**
+ * Setup strategy change handler
  */
 function setupStrategyChange() {
     const select = document.getElementById('strategyType');
     select.addEventListener('change', (e) => {
         updateStrategyFields(e.target.value);
+
+        // Sync header symbol with new strategy's symbol field
+        const headerSymbol = document.getElementById('headerSymbol').value;
+        if (e.target.value === 'dca') {
+            document.getElementById('symbol').value = headerSymbol;
+        } else if (e.target.value === 'buy_hold') {
+            document.getElementById('buyHoldSymbol').value = headerSymbol;
+        } else if (e.target.value === 'infinite_buy') {
+            document.getElementById('infiniteBuySymbol').value = headerSymbol;
+        } else if (e.target.value === 'seven_split') {
+            document.getElementById('sevenSplitSymbol').value = headerSymbol;
+        } else {
+            document.getElementById('technicalSymbol').value = headerSymbol;
+        }
     });
 }
 
 /**
- * 선택된 전략에 따라 필드 표시/숨김
+ * Update displayed strategy fields based on selection
  */
 function updateStrategyFields(strategyType) {
-    // 모든 전략 필드 숨기기
+    // Hide all strategy fields
     document.getElementById('dcaFields').style.display = 'none';
     document.getElementById('technicalFields').style.display = 'none';
     document.getElementById('smaFields').style.display = 'none';
@@ -105,7 +299,7 @@ function updateStrategyFields(strategyType) {
     document.getElementById('infiniteBuyFields').style.display = 'none';
     document.getElementById('sevenSplitFields').style.display = 'none';
 
-    // 선택된 전략에 따라 필드 표시
+    // Show fields for selected strategy
     switch(strategyType) {
         case 'dca':
             document.getElementById('dcaFields').style.display = 'block';
@@ -135,27 +329,18 @@ function updateStrategyFields(strategyType) {
 }
 
 /**
- * 모달 설정
+ * Setup modal for strategy info
  */
 function setupModal() {
     const modal = document.getElementById('strategyModal');
-    const btn = document.getElementById('strategyInfoBtn');
     const closeBtn = document.querySelector('.modal-close');
 
-    // ? 버튼 클릭 시 모달 열기
-    btn.addEventListener('click', () => {
-        const strategyType = document.getElementById('strategyType').value;
-        if (strategyType && strategiesData[strategyType]) {
-            showStrategyInfo(strategyType);
-        }
-    });
-
-    // X 버튼 클릭 시 모달 닫기
+    // Close modal
     closeBtn.addEventListener('click', () => {
         modal.style.display = 'none';
     });
 
-    // 모달 외부 클릭 시 모달 닫기
+    // Close on outside click
     window.addEventListener('click', (e) => {
         if (e.target === modal) {
             modal.style.display = 'none';
@@ -164,7 +349,7 @@ function setupModal() {
 }
 
 /**
- * 전략 설명 모달 표시
+ * Show strategy info modal
  */
 function showStrategyInfo(strategyType) {
     const info = strategiesData[strategyType];
@@ -176,14 +361,14 @@ function showStrategyInfo(strategyType) {
 
     title.textContent = info.korean_name || strategyType;
 
-    // Markdown 스타일 텍스트를 HTML로 변환 (간단한 버전)
+    // Convert markdown-style text to HTML
     let htmlContent = info.detailed_description
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/^- (.+)$/gm, '<li>$1</li>')
         .replace(/\n\n/g, '</p><p>')
         .replace(/^(.+)$/gm, '<p>$1</p>');
 
-    // li 태그들을 ul로 감싸기
+    // Wrap li tags in ul
     htmlContent = htmlContent.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
 
     description.innerHTML = htmlContent;
@@ -191,7 +376,87 @@ function showStrategyInfo(strategyType) {
 }
 
 /**
- * 폼 제출 핸들러 설정
+ * Populate strategy library page
+ */
+function populateStrategyLibrary(strategies) {
+    const list = document.getElementById('strategiesList');
+    list.innerHTML = '';
+
+    for (const [key, info] of Object.entries(strategies)) {
+        const card = document.createElement('div');
+        card.className = 'strategy-card';
+        card.innerHTML = `
+            <h3>${info.korean_name || key}</h3>
+            <p>${info.description || 'No description available'}</p>
+        `;
+
+        card.addEventListener('click', () => {
+            showStrategyInfo(key);
+        });
+
+        list.appendChild(card);
+    }
+}
+
+/**
+ * Setup time period filter buttons
+ */
+function setupTimeFilters() {
+    const timeButtons = document.querySelectorAll('.time-btn');
+
+    timeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Update active state
+            timeButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // Filter chart data if results exist
+            const period = btn.getAttribute('data-period');
+            if (currentResults && currentResults.equity_curve) {
+                filterChartByPeriod(period);
+            }
+        });
+    });
+}
+
+/**
+ * Filter chart data by time period
+ */
+function filterChartByPeriod(period) {
+    if (!currentResults || !currentResults.equity_curve) return;
+
+    const fullData = currentResults.equity_curve;
+    let filteredData = fullData;
+
+    if (period !== 'ALL') {
+        const now = new Date(fullData[fullData.length - 1].timestamp);
+        let cutoffDate = new Date(now);
+
+        switch(period) {
+            case '1M':
+                cutoffDate.setMonth(cutoffDate.getMonth() - 1);
+                break;
+            case '3M':
+                cutoffDate.setMonth(cutoffDate.getMonth() - 3);
+                break;
+            case '6M':
+                cutoffDate.setMonth(cutoffDate.getMonth() - 6);
+                break;
+            case '1Y':
+                cutoffDate.setFullYear(cutoffDate.getFullYear() - 1);
+                break;
+        }
+
+        filteredData = fullData.filter(point =>
+            new Date(point.timestamp) >= cutoffDate
+        );
+    }
+
+    charts.renderEquityCurve(filteredData);
+}
+
+/**
+ * Setup form submission handler
  */
 function setupFormSubmission() {
     const form = document.getElementById('backtestForm');
@@ -202,23 +467,33 @@ function setupFormSubmission() {
 }
 
 /**
- * 폼 데이터로 백테스트 실행
+ * Run backtest with form data
  */
 async function runBacktest() {
-    // 이전 결과 및 에러 숨기기
+    // Hide previous results and errors
     document.getElementById('results').style.display = 'none';
     document.getElementById('error').style.display = 'none';
 
-    // 로딩 표시
+    // Show loading
     document.getElementById('loading').style.display = 'block';
     document.getElementById('runButton').disabled = true;
 
-    try {
-        // 폼 데이터 가져오기
-        const formData = new FormData(document.getElementById('backtestForm'));
-        const strategyType = formData.get('strategyType');
+    // Close settings panel
+    document.getElementById('settingsPanel').classList.remove('open');
 
-        // 전략별 파라미터 구성
+    try {
+        // Get form data
+        const formData = new FormData(document.getElementById('backtestForm'));
+
+        // Get strategyType from header select (not in form)
+        const strategyType = document.getElementById('strategyType').value;
+
+        if (!strategyType) {
+            showError('Please select a strategy');
+            return;
+        }
+
+        // Build strategy parameters
         let parameters = {};
 
         switch(strategyType) {
@@ -270,7 +545,7 @@ async function runBacktest() {
                 };
         }
 
-        // 요청 설정 구성
+        // Build request config
         const config = {
             strategy: {
                 strategy_type: strategyType,
@@ -281,81 +556,139 @@ async function runBacktest() {
             initial_capital: parseFloat(formData.get('initialCapital'))
         };
 
-        // 백테스트 실행
+        // Debug: Log request config
+        console.log('Backtest request config:', JSON.stringify(config, null, 2));
+
+        // Validate required fields
+        if (!config.start_date || !config.end_date || !config.initial_capital) {
+            showError('Please fill in all required fields (dates and initial capital)');
+            return;
+        }
+
+        // Run backtest
         const result = await api.runBacktest(config);
 
-        // 결과 표시
+        // Store results
+        currentResults = result;
+
+        // Display results
         displayResults(result);
 
     } catch (error) {
-        showError(error.message);
-    } finally {
-        // 로딩 숨기기
+        console.error('Backtest error:', error);
+        showError(error.message || String(error));
+        // Hide loading on error
         document.getElementById('loading').style.display = 'none';
         document.getElementById('runButton').disabled = false;
+    } finally {
+        // Re-enable button if not already done
+        if (document.getElementById('loading').style.display === 'block') {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('runButton').disabled = false;
+        }
     }
 }
 
 /**
- * 백테스트 결과 표시
+ * Display backtest results
  */
 function displayResults(result) {
-    if (!result.success) {
-        showError(result.error);
+    if (!result || !result.metrics) {
+        showError('Invalid result data received');
         return;
     }
 
     const metrics = result.metrics;
 
-    // 지표 카드 업데이트
-    document.getElementById('totalReturn').textContent =
-        (metrics.total_return * 100).toFixed(2) + '%';
-    document.getElementById('annualizedReturn').textContent =
-        (metrics.annualized_return * 100).toFixed(2) + '%';
+    // Update performance summary
+    document.getElementById('initialCapital').textContent =
+        '$' + metrics.initial_capital.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    const finalValue = metrics.final_value;
+    const totalReturn = metrics.total_return * 100;
+    const totalReturnElement = document.getElementById('totalReturn');
+
+    document.getElementById('finalValue').textContent =
+        '$' + finalValue.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    totalReturnElement.textContent = totalReturn.toFixed(2) + '%';
+    if (totalReturn >= 0) {
+        totalReturnElement.style.color = 'hsl(142.1 76.2% 36.3%)';
+        totalReturnElement.parentElement.style.borderLeft = '3px solid hsl(142.1 76.2% 36.3%)';
+    } else {
+        totalReturnElement.style.color = 'hsl(0 84.2% 60.2%)';
+        totalReturnElement.parentElement.style.borderLeft = '3px solid hsl(0 84.2% 60.2%)';
+    }
+
+    // Update metrics cards with color coding
+    const annualizedReturn = metrics.annualized_return * 100;
+    const annualizedElement = document.getElementById('annualizedReturn');
+    annualizedElement.textContent = annualizedReturn.toFixed(2) + '%';
+    annualizedElement.style.color = annualizedReturn >= 0 ? 'hsl(142.1 76.2% 36.3%)' : 'hsl(0 84.2% 60.2%)';
+
     document.getElementById('maxDrawdown').textContent =
         (metrics.max_drawdown * 100).toFixed(2) + '%';
+
     document.getElementById('sharpeRatio').textContent =
         metrics.sharpe_ratio.toFixed(2);
-    document.getElementById('finalValue').textContent =
-        '$' + metrics.final_value.toLocaleString('ko-KR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    document.getElementById('volatility').textContent =
+        (metrics.volatility * 100).toFixed(2) + '%';
+
+    document.getElementById('winRate').textContent =
+        (metrics.win_rate * 100).toFixed(1) + '%';
+
     document.getElementById('totalTrades').textContent =
         metrics.total_trades;
 
-    // 자산 곡선 렌더링
+    // Update period info
+    const formData = new FormData(document.getElementById('backtestForm'));
+    const periodInfo = `${formData.get('startDate')} to ${formData.get('endDate')}`;
+    document.getElementById('periodInfo').textContent = periodInfo;
+
+    // Render equity curve
     charts.renderEquityCurve(result.equity_curve);
 
-    // 거래 내역 테이블 렌더링
+    // Render trades table
     renderTradesTable(result.trades);
 
-    // 결과 섹션 표시
+    // Show results section
     document.getElementById('results').style.display = 'block';
 
-    // 결과로 스크롤
+    // Scroll to results
     document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
 }
 
 /**
- * 거래 내역 테이블 렌더링
+ * Render trades table
  */
 function renderTradesTable(trades) {
     const tbody = document.getElementById('tradesBody');
     tbody.innerHTML = '';
 
     const sideTranslation = {
-        'buy': '매수',
-        'sell': '매도'
+        'buy': 'BUY',
+        'sell': 'SELL'
     };
 
     trades.forEach(trade => {
         const row = document.createElement('tr');
 
         const date = new Date(trade.timestamp);
-        const dateStr = date.toLocaleDateString('ko-KR');
+        const dateStr = date.toLocaleDateString('en-US');
+
+        const sideClass = trade.side === 'buy' ? 'text-green' : 'text-red';
 
         row.innerHTML = `
             <td>${dateStr}</td>
-            <td>${trade.symbol}</td>
-            <td class="${trade.side}">${sideTranslation[trade.side] || trade.side.toUpperCase()}</td>
+            <td><strong>${trade.symbol}</strong></td>
+            <td class="${sideClass}">${sideTranslation[trade.side] || trade.side.toUpperCase()}</td>
             <td>${trade.quantity.toFixed(4)}</td>
             <td>$${trade.price.toFixed(2)}</td>
             <td>$${trade.value.toFixed(2)}</td>
@@ -366,10 +699,10 @@ function renderTradesTable(trades) {
 }
 
 /**
- * 에러 메시지 표시
+ * Show error message
  */
 function showError(message) {
     const errorDiv = document.getElementById('error');
-    errorDiv.textContent = '오류: ' + message;
+    errorDiv.textContent = 'Error: ' + message;
     errorDiv.style.display = 'block';
 }

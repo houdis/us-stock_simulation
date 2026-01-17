@@ -3,264 +3,404 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>미국 주식 백테스팅 시스템</title>
+    <title>US Stock Backtesting</title>
     <link rel="stylesheet" href="/static/css/styles.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>미국 주식 백테스팅 시스템</h1>
-            <p>과거 데이터로 당신의 투자 전략을 테스트하세요</p>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v18h18"/>
+                    <path d="m19 9-5 5-4-4-5 5"/>
+                </svg>
+                <span>Stock Backtest</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Overview</div>
+                <a href="#" class="nav-item active" data-page="backtest">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3v18h18"/>
+                        <path d="m19 9-5 5-4-4-5 5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Strategies</div>
+                <a href="#" class="nav-item strategy-item" data-strategy="dca">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    <span>DCA</span>
+                </a>
+                <a href="#" class="nav-item strategy-item" data-strategy="sma_crossover">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12h18M12 3v18"/>
+                    </svg>
+                    <span>SMA Crossover</span>
+                </a>
+                <a href="#" class="nav-item strategy-item" data-strategy="rsi">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                    <span>RSI</span>
+                </a>
+                <a href="#" class="nav-item strategy-item" data-strategy="buy_hold">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    <span>Buy & Hold</span>
+                </a>
+                <a href="#" class="nav-item strategy-item" data-strategy="infinite_buy">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    </svg>
+                    <span>무한매수법</span>
+                </a>
+                <a href="#" class="nav-item strategy-item" data-strategy="seven_split">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
+                    </svg>
+                    <span>세븐스플릿</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="top-header">
+            <div class="header-controls">
+                <div class="control-group">
+                    <label>Strategy</label>
+                    <div class="select-wrapper">
+                        <select id="strategyType" name="strategyType" required>
+                            <option value="">Loading...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Symbol</label>
+                    <div class="select-wrapper">
+                        <select id="headerSymbol" name="headerSymbol">
+                            <option value="">Loading...</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" id="settingsBtn" class="settings-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v10M3.93 3.93l4.24 4.24m8.48 8.48l4.24 4.24M1 12h6m6 0h10M3.93 20.07l4.24-4.24m8.48-8.48l4.24-4.24"/>
+                    </svg>
+                    Settings
+                </button>
+                <button type="submit" id="runButton" class="run-btn" form="backtestForm">
+                    Run Backtest
+                </button>
+            </div>
         </header>
 
         <main>
-            <!-- 전략 설정 폼 -->
-            <section class="config-section">
-                <h2>전략 설정</h2>
-                <form id="backtestForm">
-                    <div class="form-group">
-                        <label for="strategyType">
-                            전략 유형:
-                            <button type="button" id="strategyInfoBtn" class="info-btn" title="전략 설명 보기">?</button>
-                        </label>
-                        <select id="strategyType" name="strategyType" required>
-                            <option value="">불러오는 중...</option>
-                        </select>
+            <!-- Backtest Page -->
+            <div id="backtestPage" class="page active">
+                <!-- Loading -->
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Running backtest...</p>
+                </div>
+
+                <!-- Error -->
+                <div id="error" class="error" style="display: none;"></div>
+
+                <!-- Results Section -->
+                <section id="results" class="results-section" style="display: none;">
+                    <div class="result-header">
+                        <h2>Backtest Results</h2>
+                        <div class="period-info" id="periodInfo"></div>
                     </div>
 
-                    <!-- DCA 전용 필드 -->
-                    <div id="dcaFields" style="display: none;">
-                        <div class="form-group">
-                            <label for="symbol">종목:</label>
-                            <select id="symbol" name="symbol">
-                                <option value="">불러오는 중...</option>
-                            </select>
+                    <!-- Performance Summary Card -->
+                    <div class="performance-summary">
+                        <div class="summary-row">
+                            <div class="summary-item">
+                                <span class="summary-label">Initial Capital</span>
+                                <span class="summary-value" id="initialCapital">$10,000.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Final Value</span>
+                                <span class="summary-value" id="finalValue">-</span>
+                            </div>
+                            <div class="summary-item highlight">
+                                <span class="summary-label">Total Return</span>
+                                <span class="summary-value large" id="totalReturn">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <h3>Annualized Return</h3>
+                            <p class="metric-value" id="annualizedReturn">-</p>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Max Drawdown</h3>
+                            <p class="metric-value" id="maxDrawdown">-</p>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Sharpe Ratio</h3>
+                            <p class="metric-value" id="sharpeRatio">-</p>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Volatility</h3>
+                            <p class="metric-value" id="volatility">-</p>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Win Rate</h3>
+                            <p class="metric-value" id="winRate">-</p>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Total Trades</h3>
+                            <p class="metric-value" id="totalTrades">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-wrapper">
+                        <!-- Cumulative Amount Chart -->
+                        <div class="chart-section">
+                            <div class="chart-header">
+                                <h3>Cumulative Amount</h3>
+                                <div class="time-filters">
+                                    <button class="time-btn" data-period="1M">1M</button>
+                                    <button class="time-btn" data-period="3M">3M</button>
+                                    <button class="time-btn" data-period="6M">6M</button>
+                                    <button class="time-btn" data-period="1Y">1Y</button>
+                                    <button class="time-btn active" data-period="ALL">All</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="equityChart"></canvas>
+                            </div>
                         </div>
 
+                        <!-- Drawdown Chart -->
+                        <div class="chart-section">
+                            <div class="chart-header">
+                                <h3>Drawdown</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="drawdownChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trades Table -->
+                    <div class="trades-section">
+                        <h3>Trade History</h3>
+                        <div class="table-wrapper">
+                            <table id="tradesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Symbol</th>
+                                        <th>Side</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tradesBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Strategy Library Page -->
+            <div id="strategiesPage" class="page" style="display: none;">
+                <div class="strategies-header">
+                    <h2>Strategy Library</h2>
+                    <p>Available trading strategies for backtesting</p>
+                </div>
+                <div id="strategiesList" class="strategies-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settingsPanel" class="settings-panel">
+        <div class="settings-content">
+            <form id="backtestForm">
+                <!-- Strategy Parameters Container -->
+                <div class="form-section">
+                    <h3>Strategy Parameters</h3>
+
+                    <!-- DCA Fields -->
+                    <div id="dcaFields" class="strategy-fields" style="display: none;">
                         <div class="form-group">
-                            <label for="investmentAmount">투자 금액 ($):</label>
+                            <label for="symbol">Symbol:</label>
+                            <select id="symbol" name="symbol">
+                                <option value="">Loading...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="investmentAmount">Investment Amount ($):</label>
                             <input type="number" id="investmentAmount" name="investmentAmount"
                                    value="1000" min="1" step="1">
                         </div>
-
                         <div class="form-group">
-                            <label for="interval">투자 주기:</label>
+                            <label for="interval">Interval:</label>
                             <select id="interval" name="interval">
-                                <option value="daily">매일</option>
-                                <option value="weekly">매주</option>
-                                <option value="monthly" selected>매월</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly" selected>Monthly</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- 기술적 분석 전략 공통 필드 -->
-                    <div id="technicalFields" style="display: none;">
+                    <!-- Technical Analysis Fields -->
+                    <div id="technicalFields" class="strategy-fields" style="display: none;">
                         <div class="form-group">
-                            <label for="technicalSymbol">종목:</label>
+                            <label for="technicalSymbol">Symbol:</label>
                             <select id="technicalSymbol" name="technicalSymbol">
-                                <option value="">불러오는 중...</option>
+                                <option value="">Loading...</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- SMA 전략 전용 필드 -->
-                    <div id="smaFields" style="display: none;">
+                    <!-- SMA Fields -->
+                    <div id="smaFields" class="strategy-fields" style="display: none;">
                         <div class="form-group">
-                            <label for="shortWindow">단기 이동평균 (일):</label>
+                            <label for="shortWindow">Short Window (days):</label>
                             <input type="number" id="shortWindow" name="shortWindow"
                                    value="20" min="1" step="1">
                         </div>
                         <div class="form-group">
-                            <label for="longWindow">장기 이동평균 (일):</label>
+                            <label for="longWindow">Long Window (days):</label>
                             <input type="number" id="longWindow" name="longWindow"
                                    value="50" min="1" step="1">
                         </div>
                     </div>
 
-                    <!-- RSI 전략 전용 필드 -->
-                    <div id="rsiFields" style="display: none;">
+                    <!-- RSI Fields -->
+                    <div id="rsiFields" class="strategy-fields" style="display: none;">
                         <div class="form-group">
-                            <label for="rsiPeriod">RSI 기간 (일):</label>
+                            <label for="rsiPeriod">RSI Period (days):</label>
                             <input type="number" id="rsiPeriod" name="rsiPeriod"
                                    value="14" min="1" step="1">
                         </div>
                         <div class="form-group">
-                            <label for="oversold">과매도 기준:</label>
+                            <label for="oversold">Oversold Threshold:</label>
                             <input type="number" id="oversold" name="oversold"
                                    value="30" min="0" max="100" step="1">
                         </div>
                         <div class="form-group">
-                            <label for="overbought">과매수 기준:</label>
+                            <label for="overbought">Overbought Threshold:</label>
                             <input type="number" id="overbought" name="overbought"
                                    value="70" min="0" max="100" step="1">
                         </div>
                     </div>
 
-                    <!-- Buy & Hold 전략 전용 필드 -->
-                    <div id="buyHoldFields" style="display: none;">
+                    <!-- Buy & Hold Fields -->
+                    <div id="buyHoldFields" class="strategy-fields" style="display: none;">
                         <div class="form-group">
-                            <label for="buyHoldSymbol">종목:</label>
+                            <label for="buyHoldSymbol">Symbol:</label>
                             <select id="buyHoldSymbol" name="buyHoldSymbol">
-                                <option value="">불러오는 중...</option>
+                                <option value="">Loading...</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- 무한매수법 전략 전용 필드 -->
-                    <div id="infiniteBuyFields" style="display: none;">
+                    <!-- Infinite Buy Fields -->
+                    <div id="infiniteBuyFields" class="strategy-fields" style="display: none;">
                         <div class="form-group">
-                            <label for="infiniteBuySymbol">종목 (3배 레버리지 ETF):</label>
+                            <label for="infiniteBuySymbol">Symbol (3x Leveraged ETF):</label>
                             <select id="infiniteBuySymbol" name="infiniteBuySymbol">
-                                <option value="">불러오는 중...</option>
+                                <option value="">Loading...</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="nSplits">분할 횟수 (회):</label>
+                            <label for="nSplits">Number of Splits:</label>
                             <input type="number" id="nSplits" name="nSplits"
                                    value="40" min="10" max="100" step="1">
-                            <small>권장: 40회 (기본), 여유 자금이 있다면 60회</small>
+                            <small>Recommended: 40 splits</small>
                         </div>
                         <div class="form-group">
-                            <label for="targetProfit">익절 수익률 (%):</label>
+                            <label for="targetProfit">Target Profit (%):</label>
                             <input type="number" id="targetProfit" name="targetProfit"
                                    value="10" min="1" max="50" step="1">
-                            <small>권장: 10% (기본)</small>
+                            <small>Recommended: 10%</small>
                         </div>
                     </div>
 
-                    <!-- 세븐스플릿 전략 전용 필드 -->
-                    <div id="sevenSplitFields" style="display: none;">
+                    <!-- Seven Split Fields -->
+                    <div id="sevenSplitFields" class="strategy-fields" style="display: none;">
                         <div class="form-group">
-                            <label for="sevenSplitSymbol">종목 (우량주/지수 ETF):</label>
+                            <label for="sevenSplitSymbol">Symbol (Blue Chip/Index ETF):</label>
                             <select id="sevenSplitSymbol" name="sevenSplitSymbol">
-                                <option value="">불러오는 중...</option>
+                                <option value="">Loading...</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="nAccounts">계좌 개수:</label>
+                            <label for="nAccounts">Number of Accounts:</label>
                             <input type="number" id="nAccounts" name="nAccounts"
                                    value="7" min="2" max="20" step="1">
-                            <small>권장: 7개 (기본), 자금 여유에 따라 조정</small>
+                            <small>Recommended: 7 accounts</small>
                         </div>
                         <div class="form-group">
-                            <label for="dropThreshold">하락 기준 (%):</label>
+                            <label for="dropThreshold">Drop Threshold (%):</label>
                             <input type="number" id="dropThreshold" name="dropThreshold"
                                    value="3" min="1" max="10" step="0.5">
-                            <small>권장: 3% (이전 계좌 대비 하락 시 다음 계좌 매수)</small>
+                            <small>Recommended: 3% drop to buy next account</small>
                         </div>
                         <div class="form-group">
-                            <label for="account1Target">No.1 계좌 목표 수익률 (%):</label>
+                            <label for="account1Target">Account #1 Target (%):</label>
                             <input type="number" id="account1Target" name="account1Target"
                                    value="10" min="5" max="30" step="1">
-                            <small>권장: 10% (No.1 계좌 익절 기준)</small>
+                            <small>Recommended: 10% target for first account</small>
                         </div>
                     </div>
+                </div>
 
+                <!-- General Settings -->
+                <div class="form-section">
+                    <h3>General Settings</h3>
                     <div class="form-group">
-                        <label for="startDate">시작 날짜:</label>
+                        <label for="startDate">Start Date:</label>
                         <input type="date" id="startDate" name="startDate"
                                value="2020-01-01" required>
                     </div>
-
                     <div class="form-group">
-                        <label for="endDate">종료 날짜:</label>
+                        <label for="endDate">End Date:</label>
                         <input type="date" id="endDate" name="endDate"
                                value="2023-12-31" required>
                     </div>
-
                     <div class="form-group">
-                        <label for="initialCapital">초기 자본 ($):</label>
+                        <label for="initialCapital">Initial Capital ($):</label>
                         <input type="number" id="initialCapital" name="initialCapital"
                                value="10000" min="1" step="1" required>
                     </div>
-
-                    <button type="submit" id="runButton" class="btn-primary">
-                        백테스트 실행
-                    </button>
-                </form>
-            </section>
-
-            <!-- 로딩 표시 -->
-            <div id="loading" class="loading" style="display: none;">
-                <div class="spinner"></div>
-                <p>백테스트 실행 중...</p>
-            </div>
-
-            <!-- 에러 메시지 -->
-            <div id="error" class="error" style="display: none;"></div>
-
-            <!-- 결과 섹션 -->
-            <section id="results" class="results-section" style="display: none;">
-                <h2>백테스트 결과</h2>
-
-                <!-- 성과 지표 -->
-                <div class="metrics-grid">
-                    <div class="metric-card">
-                        <h3>총 수익률</h3>
-                        <p class="metric-value" id="totalReturn">-</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>연환산 수익률</h3>
-                        <p class="metric-value" id="annualizedReturn">-</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>최대 낙폭</h3>
-                        <p class="metric-value" id="maxDrawdown">-</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>샤프 비율</h3>
-                        <p class="metric-value" id="sharpeRatio">-</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>최종 자산</h3>
-                        <p class="metric-value" id="finalValue">-</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>총 거래 횟수</h3>
-                        <p class="metric-value" id="totalTrades">-</p>
-                    </div>
                 </div>
-
-                <!-- 자산 곡선 차트 -->
-                <div class="chart-container">
-                    <h3>자산 곡선</h3>
-                    <canvas id="equityChart"></canvas>
-                </div>
-
-                <!-- 거래 내역 테이블 -->
-                <div class="trades-container">
-                    <h3>거래 내역</h3>
-                    <div class="table-wrapper">
-                        <table id="tradesTable">
-                            <thead>
-                                <tr>
-                                    <th>날짜</th>
-                                    <th>종목</th>
-                                    <th>매수/매도</th>
-                                    <th>수량</th>
-                                    <th>가격</th>
-                                    <th>금액</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tradesBody">
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <footer>
-            <p>미국 주식 백테스팅 시스템 v1.0</p>
-        </footer>
+            </form>
+        </div>
     </div>
 
-    <!-- 전략 설명 모달 -->
+    <!-- Strategy Info Modal -->
     <div id="strategyModal" class="modal" style="display: none;">
         <div class="modal-content">
             <span class="modal-close">&times;</span>
-            <h2 id="modalTitle">전략 설명</h2>
+            <h2 id="modalTitle">Strategy Description</h2>
             <div id="modalDescription" class="modal-body"></div>
         </div>
     </div>
