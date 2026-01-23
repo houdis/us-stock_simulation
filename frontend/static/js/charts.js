@@ -36,15 +36,15 @@ const charts = {
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Portfolio Value',
+                    label: '포트폴리오 가치',
                     data: values,
                     borderColor: 'hsl(240 5.9% 10%)',
                     backgroundColor: gradient,
-                    borderWidth: 2,
+                    borderWidth: 1.5,
                     tension: 0.4,
                     fill: true,
                     pointRadius: 0,
-                    pointHoverRadius: 5,
+                    pointHoverRadius: 4,
                     pointHoverBackgroundColor: 'hsl(240 5.9% 10%)',
                     pointHoverBorderColor: '#fff',
                     pointHoverBorderWidth: 2
@@ -52,7 +52,7 @@ const charts = {
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         display: false
@@ -61,13 +61,16 @@ const charts = {
                         mode: 'index',
                         intersect: false,
                         backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                        padding: 12,
-                        cornerRadius: 8,
+                        padding: 8,
+                        cornerRadius: 4,
+                        bodyFont: {
+                            size: 11
+                        },
                         callbacks: {
                             label: function(context) {
-                                return 'Value: $' + context.parsed.y.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
+                                return '가치: $' + context.parsed.y.toLocaleString('en-US', {
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0
                                 });
                             }
                         }
@@ -80,8 +83,11 @@ const charts = {
                             display: false
                         },
                         ticks: {
-                            maxTicksLimit: 8,
-                            color: '#6b7280'
+                            maxTicksLimit: 6,
+                            color: '#6b7280',
+                            font: {
+                                size: 10
+                            }
                         }
                     },
                     y: {
@@ -94,7 +100,10 @@ const charts = {
                             callback: function(value) {
                                 return '$' + (value / 1000).toFixed(0) + 'k';
                             },
-                            color: '#6b7280'
+                            color: '#6b7280',
+                            font: {
+                                size: 10
+                            }
                         }
                     }
                 },
@@ -147,15 +156,15 @@ const charts = {
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Drawdown',
+                    label: '낙폭',
                     data: drawdowns,
                     borderColor: 'hsl(0 84.2% 60.2%)',
                     backgroundColor: gradient,
-                    borderWidth: 2,
+                    borderWidth: 1.5,
                     tension: 0.4,
                     fill: true,
                     pointRadius: 0,
-                    pointHoverRadius: 5,
+                    pointHoverRadius: 4,
                     pointHoverBackgroundColor: 'hsl(0 84.2% 60.2%)',
                     pointHoverBorderColor: '#fff',
                     pointHoverBorderWidth: 2
@@ -163,7 +172,7 @@ const charts = {
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         display: false
@@ -172,11 +181,14 @@ const charts = {
                         mode: 'index',
                         intersect: false,
                         backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                        padding: 12,
-                        cornerRadius: 8,
+                        padding: 8,
+                        cornerRadius: 4,
+                        bodyFont: {
+                            size: 11
+                        },
                         callbacks: {
                             label: function(context) {
-                                return 'Drawdown: ' + context.parsed.y.toFixed(2) + '%';
+                                return '낙폭: ' + context.parsed.y.toFixed(2) + '%';
                             }
                         }
                     }
@@ -188,8 +200,11 @@ const charts = {
                             display: false
                         },
                         ticks: {
-                            maxTicksLimit: 8,
-                            color: '#6b7280'
+                            maxTicksLimit: 6,
+                            color: '#6b7280',
+                            font: {
+                                size: 10
+                            }
                         }
                     },
                     y: {
@@ -202,7 +217,10 @@ const charts = {
                             callback: function(value) {
                                 return value.toFixed(1) + '%';
                             },
-                            color: '#6b7280'
+                            color: '#6b7280',
+                            font: {
+                                size: 10
+                            }
                         },
                         max: 0
                     }

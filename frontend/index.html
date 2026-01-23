@@ -22,17 +22,6 @@
 
         <nav class="sidebar-nav">
             <div class="nav-section">
-                <div class="nav-section-title">Overview</div>
-                <a href="#" class="nav-item active" data-page="backtest">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 3v18h18"/>
-                        <path d="m19 9-5 5-4-4-5 5"/>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-            </div>
-
-            <div class="nav-section">
                 <div class="nav-section-title">Strategies</div>
                 <a href="#" class="nav-item strategy-item" data-strategy="dca">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -78,44 +67,343 @@
 
     <!-- Main Content -->
     <div class="main-content">
-        <header class="top-header">
-            <div class="header-controls">
-                <div class="control-group">
-                    <label>Strategy</label>
-                    <div class="select-wrapper">
-                        <select id="strategyType" name="strategyType" required>
-                            <option value="">Loading...</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="control-group">
-                    <label>Symbol</label>
-                    <div class="select-wrapper">
-                        <select id="headerSymbol" name="headerSymbol">
-                            <option value="">Loading...</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="button" id="settingsBtn" class="settings-btn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M12 1v6m0 6v10M3.93 3.93l4.24 4.24m8.48 8.48l4.24 4.24M1 12h6m6 0h10M3.93 20.07l4.24-4.24m8.48-8.48l4.24-4.24"/>
-                    </svg>
-                    Settings
-                </button>
-                <button type="submit" id="runButton" class="run-btn" form="backtestForm">
-                    Run Backtest
-                </button>
-            </div>
-        </header>
 
         <main>
             <!-- Backtest Page -->
             <div id="backtestPage" class="page active">
+                <!-- Strategy Configuration Section -->
+                <section id="configSection" class="config-section" style="display: none;">
+                    <div class="config-content">
+                        <form id="backtestForm">
+                            <!-- Hidden strategy type field -->
+                            <input type="hidden" id="strategyType" name="strategyType" required>
+
+                            <!-- Backtest Configuration -->
+                            <div class="form-section">
+                                <h3>백테스트 설정</h3>
+                                <!-- DCA Fields -->
+                                <div id="dcaFields" class="strategy-fields" style="display: none;">
+                                    <div class="form-grid-compact">
+                                        <div class="form-group">
+                                            <label for="symbol">종목</label>
+                                            <select id="symbol" name="symbol">
+                                                <option value="">로딩중...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="investmentAmount">금액</label>
+                                            <input type="number" id="investmentAmount" name="investmentAmount"
+                                                   value="1000" min="1" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="interval">주기</label>
+                                            <select id="interval" name="interval">
+                                                <option value="daily">일별</option>
+                                                <option value="weekly">주별</option>
+                                                <option value="monthly" selected>월별</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="startDate">시작일</label>
+                                            <input type="date" id="startDate" name="startDate"
+                                                   value="2020-01-01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="endDate">종료일</label>
+                                            <input type="date" id="endDate" name="endDate"
+                                                   value="2023-12-31" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="initialCapital">초기자본</label>
+                                            <input type="number" id="initialCapital" name="initialCapital"
+                                                   value="10000" min="1" step="1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="submit" id="runButton" class="run-btn-inline">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                실행
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Technical Analysis Fields -->
+                                <div id="technicalFields" class="strategy-fields" style="display: none;">
+                                    <div class="form-grid-compact">
+                                        <div class="form-group">
+                                            <label for="technicalSymbol">종목</label>
+                                            <select id="technicalSymbol" name="technicalSymbol">
+                                                <option value="">로딩중...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="startDate">시작일</label>
+                                            <input type="date" id="startDate" name="startDate"
+                                                   value="2020-01-01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="endDate">종료일</label>
+                                            <input type="date" id="endDate" name="endDate"
+                                                   value="2023-12-31" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="initialCapital">초기자본</label>
+                                            <input type="number" id="initialCapital" name="initialCapital"
+                                                   value="10000" min="1" step="1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="submit" id="runButton" class="run-btn-inline">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                실행
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SMA Fields -->
+                                <div id="smaFields" class="strategy-fields" style="display: none;">
+                                    <div class="form-grid-compact">
+                                        <div class="form-group">
+                                            <label for="smaSymbol">종목</label>
+                                            <select id="smaSymbol" name="smaSymbol">
+                                                <option value="">로딩중...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="shortWindow">단기</label>
+                                            <input type="number" id="shortWindow" name="shortWindow"
+                                                   value="20" min="1" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="longWindow">장기</label>
+                                            <input type="number" id="longWindow" name="longWindow"
+                                                   value="50" min="1" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="startDate">시작일</label>
+                                            <input type="date" id="startDate" name="startDate"
+                                                   value="2020-01-01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="endDate">종료일</label>
+                                            <input type="date" id="endDate" name="endDate"
+                                                   value="2023-12-31" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="initialCapital">초기자본</label>
+                                            <input type="number" id="initialCapital" name="initialCapital"
+                                                   value="10000" min="1" step="1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="submit" id="runButton" class="run-btn-inline">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                실행
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- RSI Fields -->
+                                <div id="rsiFields" class="strategy-fields" style="display: none;">
+                                    <div class="form-grid-compact">
+                                        <div class="form-group">
+                                            <label for="rsiSymbol">종목</label>
+                                            <select id="rsiSymbol" name="rsiSymbol">
+                                                <option value="">로딩중...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="rsiPeriod">기간</label>
+                                            <input type="number" id="rsiPeriod" name="rsiPeriod"
+                                                   value="14" min="1" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="oversold">과매도</label>
+                                            <input type="number" id="oversold" name="oversold"
+                                                   value="30" min="0" max="100" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="overbought">과매수</label>
+                                            <input type="number" id="overbought" name="overbought"
+                                                   value="70" min="0" max="100" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="startDate">시작일</label>
+                                            <input type="date" id="startDate" name="startDate"
+                                                   value="2020-01-01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="endDate">종료일</label>
+                                            <input type="date" id="endDate" name="endDate"
+                                                   value="2023-12-31" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="initialCapital">초기자본</label>
+                                            <input type="number" id="initialCapital" name="initialCapital"
+                                                   value="10000" min="1" step="1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="submit" id="runButton" class="run-btn-inline">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                실행
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Buy & Hold Fields -->
+                                <div id="buyHoldFields" class="strategy-fields" style="display: none;">
+                                    <div class="form-grid-compact">
+                                        <div class="form-group">
+                                            <label for="buyHoldSymbol">종목</label>
+                                            <select id="buyHoldSymbol" name="buyHoldSymbol">
+                                                <option value="">로딩중...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="startDate">시작일</label>
+                                            <input type="date" id="startDate" name="startDate"
+                                                   value="2020-01-01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="endDate">종료일</label>
+                                            <input type="date" id="endDate" name="endDate"
+                                                   value="2023-12-31" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="initialCapital">초기자본</label>
+                                            <input type="number" id="initialCapital" name="initialCapital"
+                                                   value="10000" min="1" step="1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="submit" id="runButton" class="run-btn-inline">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                실행
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Infinite Buy Fields -->
+                                <div id="infiniteBuyFields" class="strategy-fields" style="display: none;">
+                                    <div class="form-grid-compact">
+                                        <div class="form-group">
+                                            <label for="infiniteBuySymbol">종목</label>
+                                            <select id="infiniteBuySymbol" name="infiniteBuySymbol">
+                                                <option value="">로딩중...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="nSplits">분할수</label>
+                                            <input type="number" id="nSplits" name="nSplits"
+                                                   value="40" min="10" max="100" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="targetProfit">목표%</label>
+                                            <input type="number" id="targetProfit" name="targetProfit"
+                                                   value="10" min="1" max="50" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="startDate">시작일</label>
+                                            <input type="date" id="startDate" name="startDate"
+                                                   value="2020-01-01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="endDate">종료일</label>
+                                            <input type="date" id="endDate" name="endDate"
+                                                   value="2023-12-31" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="initialCapital">초기자본</label>
+                                            <input type="number" id="initialCapital" name="initialCapital"
+                                                   value="10000" min="1" step="1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="submit" id="runButton" class="run-btn-inline">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                실행
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Seven Split Fields -->
+                                <div id="sevenSplitFields" class="strategy-fields" style="display: none;">
+                                    <div class="form-grid-compact">
+                                        <div class="form-group">
+                                            <label for="sevenSplitSymbol">종목</label>
+                                            <select id="sevenSplitSymbol" name="sevenSplitSymbol">
+                                                <option value="">로딩중...</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="nAccounts">계좌수</label>
+                                            <input type="number" id="nAccounts" name="nAccounts"
+                                                   value="7" min="2" max="20" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="dropThreshold">하락%</label>
+                                            <input type="number" id="dropThreshold" name="dropThreshold"
+                                                   value="3" min="1" max="10" step="0.5">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="account1Target">목표%</label>
+                                            <input type="number" id="account1Target" name="account1Target"
+                                                   value="10" min="5" max="30" step="1">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="startDate">시작일</label>
+                                            <input type="date" id="startDate" name="startDate"
+                                                   value="2020-01-01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="endDate">종료일</label>
+                                            <input type="date" id="endDate" name="endDate"
+                                                   value="2023-12-31" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="initialCapital">초기자본</label>
+                                            <input type="number" id="initialCapital" name="initialCapital"
+                                                   value="10000" min="1" step="1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>&nbsp;</label>
+                                            <button type="submit" id="runButton" class="run-btn-inline">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                실행
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
                 <!-- Loading -->
                 <div id="loading" class="loading" style="display: none;">
                     <div class="spinner"></div>
-                    <p>Running backtest...</p>
+                    <p>백테스트 실행중...</p>
                 </div>
 
                 <!-- Error -->
@@ -124,7 +412,7 @@
                 <!-- Results Section -->
                 <section id="results" class="results-section" style="display: none;">
                     <div class="result-header">
-                        <h2>Backtest Results</h2>
+                        <h2>백테스트 결과</h2>
                         <div class="period-info" id="periodInfo"></div>
                     </div>
 
@@ -132,15 +420,15 @@
                     <div class="performance-summary">
                         <div class="summary-row">
                             <div class="summary-item">
-                                <span class="summary-label">Initial Capital</span>
+                                <span class="summary-label">초기 자본</span>
                                 <span class="summary-value" id="initialCapital">$10,000.00</span>
                             </div>
                             <div class="summary-item">
-                                <span class="summary-label">Final Value</span>
+                                <span class="summary-label">최종 자산</span>
                                 <span class="summary-value" id="finalValue">-</span>
                             </div>
                             <div class="summary-item highlight">
-                                <span class="summary-label">Total Return</span>
+                                <span class="summary-label">총 수익률</span>
                                 <span class="summary-value large" id="totalReturn">-</span>
                             </div>
                         </div>
@@ -149,27 +437,27 @@
                     <!-- Metrics Grid -->
                     <div class="metrics-grid">
                         <div class="metric-card">
-                            <h3>Annualized Return</h3>
+                            <h3>연평균 수익률</h3>
                             <p class="metric-value" id="annualizedReturn">-</p>
                         </div>
                         <div class="metric-card">
-                            <h3>Max Drawdown</h3>
+                            <h3>최대 낙폭</h3>
                             <p class="metric-value" id="maxDrawdown">-</p>
                         </div>
                         <div class="metric-card">
-                            <h3>Sharpe Ratio</h3>
+                            <h3>샤프 비율</h3>
                             <p class="metric-value" id="sharpeRatio">-</p>
                         </div>
                         <div class="metric-card">
-                            <h3>Volatility</h3>
+                            <h3>변동성</h3>
                             <p class="metric-value" id="volatility">-</p>
                         </div>
                         <div class="metric-card">
-                            <h3>Win Rate</h3>
+                            <h3>승률</h3>
                             <p class="metric-value" id="winRate">-</p>
                         </div>
                         <div class="metric-card">
-                            <h3>Total Trades</h3>
+                            <h3>총 거래</h3>
                             <p class="metric-value" id="totalTrades">-</p>
                         </div>
                     </div>
@@ -179,13 +467,13 @@
                         <!-- Cumulative Amount Chart -->
                         <div class="chart-section">
                             <div class="chart-header">
-                                <h3>Cumulative Amount</h3>
+                                <h3>누적 자산</h3>
                                 <div class="time-filters">
-                                    <button class="time-btn" data-period="1M">1M</button>
-                                    <button class="time-btn" data-period="3M">3M</button>
-                                    <button class="time-btn" data-period="6M">6M</button>
-                                    <button class="time-btn" data-period="1Y">1Y</button>
-                                    <button class="time-btn active" data-period="ALL">All</button>
+                                    <button class="time-btn" data-period="1M">1개월</button>
+                                    <button class="time-btn" data-period="3M">3개월</button>
+                                    <button class="time-btn" data-period="6M">6개월</button>
+                                    <button class="time-btn" data-period="1Y">1년</button>
+                                    <button class="time-btn active" data-period="ALL">전체</button>
                                 </div>
                             </div>
                             <div class="chart-container">
@@ -196,7 +484,7 @@
                         <!-- Drawdown Chart -->
                         <div class="chart-section">
                             <div class="chart-header">
-                                <h3>Drawdown</h3>
+                                <h3>낙폭</h3>
                             </div>
                             <div class="chart-container">
                                 <canvas id="drawdownChart"></canvas>
@@ -206,17 +494,17 @@
 
                     <!-- Trades Table -->
                     <div class="trades-section">
-                        <h3>Trade History</h3>
+                        <h3>거래 내역</h3>
                         <div class="table-wrapper">
                             <table id="tradesTable">
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
-                                        <th>Symbol</th>
-                                        <th>Side</th>
-                                        <th>Quantity</th>
-                                        <th>Price</th>
-                                        <th>Value</th>
+                                        <th>날짜</th>
+                                        <th>종목</th>
+                                        <th>구분</th>
+                                        <th>수량</th>
+                                        <th>가격</th>
+                                        <th>금액</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tradesBody">
@@ -236,164 +524,6 @@
                 <div id="strategiesList" class="strategies-list"></div>
             </div>
         </main>
-    </div>
-
-    <!-- Settings Panel -->
-    <div id="settingsPanel" class="settings-panel">
-        <div class="settings-content">
-            <form id="backtestForm">
-                <!-- Strategy Parameters Container -->
-                <div class="form-section">
-                    <h3>Strategy Parameters</h3>
-
-                    <!-- DCA Fields -->
-                    <div id="dcaFields" class="strategy-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="symbol">Symbol:</label>
-                            <select id="symbol" name="symbol">
-                                <option value="">Loading...</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="investmentAmount">Investment Amount ($):</label>
-                            <input type="number" id="investmentAmount" name="investmentAmount"
-                                   value="1000" min="1" step="1">
-                        </div>
-                        <div class="form-group">
-                            <label for="interval">Interval:</label>
-                            <select id="interval" name="interval">
-                                <option value="daily">Daily</option>
-                                <option value="weekly">Weekly</option>
-                                <option value="monthly" selected>Monthly</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Technical Analysis Fields -->
-                    <div id="technicalFields" class="strategy-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="technicalSymbol">Symbol:</label>
-                            <select id="technicalSymbol" name="technicalSymbol">
-                                <option value="">Loading...</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- SMA Fields -->
-                    <div id="smaFields" class="strategy-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="shortWindow">Short Window (days):</label>
-                            <input type="number" id="shortWindow" name="shortWindow"
-                                   value="20" min="1" step="1">
-                        </div>
-                        <div class="form-group">
-                            <label for="longWindow">Long Window (days):</label>
-                            <input type="number" id="longWindow" name="longWindow"
-                                   value="50" min="1" step="1">
-                        </div>
-                    </div>
-
-                    <!-- RSI Fields -->
-                    <div id="rsiFields" class="strategy-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="rsiPeriod">RSI Period (days):</label>
-                            <input type="number" id="rsiPeriod" name="rsiPeriod"
-                                   value="14" min="1" step="1">
-                        </div>
-                        <div class="form-group">
-                            <label for="oversold">Oversold Threshold:</label>
-                            <input type="number" id="oversold" name="oversold"
-                                   value="30" min="0" max="100" step="1">
-                        </div>
-                        <div class="form-group">
-                            <label for="overbought">Overbought Threshold:</label>
-                            <input type="number" id="overbought" name="overbought"
-                                   value="70" min="0" max="100" step="1">
-                        </div>
-                    </div>
-
-                    <!-- Buy & Hold Fields -->
-                    <div id="buyHoldFields" class="strategy-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="buyHoldSymbol">Symbol:</label>
-                            <select id="buyHoldSymbol" name="buyHoldSymbol">
-                                <option value="">Loading...</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Infinite Buy Fields -->
-                    <div id="infiniteBuyFields" class="strategy-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="infiniteBuySymbol">Symbol (3x Leveraged ETF):</label>
-                            <select id="infiniteBuySymbol" name="infiniteBuySymbol">
-                                <option value="">Loading...</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="nSplits">Number of Splits:</label>
-                            <input type="number" id="nSplits" name="nSplits"
-                                   value="40" min="10" max="100" step="1">
-                            <small>Recommended: 40 splits</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="targetProfit">Target Profit (%):</label>
-                            <input type="number" id="targetProfit" name="targetProfit"
-                                   value="10" min="1" max="50" step="1">
-                            <small>Recommended: 10%</small>
-                        </div>
-                    </div>
-
-                    <!-- Seven Split Fields -->
-                    <div id="sevenSplitFields" class="strategy-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="sevenSplitSymbol">Symbol (Blue Chip/Index ETF):</label>
-                            <select id="sevenSplitSymbol" name="sevenSplitSymbol">
-                                <option value="">Loading...</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="nAccounts">Number of Accounts:</label>
-                            <input type="number" id="nAccounts" name="nAccounts"
-                                   value="7" min="2" max="20" step="1">
-                            <small>Recommended: 7 accounts</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="dropThreshold">Drop Threshold (%):</label>
-                            <input type="number" id="dropThreshold" name="dropThreshold"
-                                   value="3" min="1" max="10" step="0.5">
-                            <small>Recommended: 3% drop to buy next account</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="account1Target">Account #1 Target (%):</label>
-                            <input type="number" id="account1Target" name="account1Target"
-                                   value="10" min="5" max="30" step="1">
-                            <small>Recommended: 10% target for first account</small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- General Settings -->
-                <div class="form-section">
-                    <h3>General Settings</h3>
-                    <div class="form-group">
-                        <label for="startDate">Start Date:</label>
-                        <input type="date" id="startDate" name="startDate"
-                               value="2020-01-01" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="endDate">End Date:</label>
-                        <input type="date" id="endDate" name="endDate"
-                               value="2023-12-31" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="initialCapital">Initial Capital ($):</label>
-                        <input type="number" id="initialCapital" name="initialCapital"
-                               value="10000" min="1" step="1" required>
-                    </div>
-                </div>
-            </form>
-        </div>
     </div>
 
     <!-- Strategy Info Modal -->

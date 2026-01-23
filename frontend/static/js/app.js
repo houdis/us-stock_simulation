@@ -30,10 +30,11 @@ async function loadSymbols() {
         const selects = [
             document.getElementById('symbol'),
             document.getElementById('technicalSymbol'),
+            document.getElementById('smaSymbol'),
+            document.getElementById('rsiSymbol'),
             document.getElementById('buyHoldSymbol'),
             document.getElementById('infiniteBuySymbol'),
-            document.getElementById('sevenSplitSymbol'),
-            document.getElementById('headerSymbol')
+            document.getElementById('sevenSplitSymbol')
         ];
 
         selects.forEach(select => {
@@ -52,9 +53,6 @@ async function loadSymbols() {
                 }
             }
         });
-
-        // Sync header symbol with strategy fields
-        setupSymbolSync();
     } catch (error) {
         showError('Failed to load symbols: ' + error.message);
     }
@@ -100,6 +98,8 @@ async function loadStrategies() {
 function setupNavigation() {
     const navItems = document.querySelectorAll('.nav-item[data-page]');
     const pages = document.querySelectorAll('.page');
+    const configSection = document.getElementById('configSection');
+    const strategyItems = document.querySelectorAll('.strategy-item');
 
     console.log('Setting up navigation. Nav items:', navItems.length, 'Pages:', pages.length);
 
@@ -114,6 +114,14 @@ function setupNavigation() {
             // Update active nav item (only for page items)
             navItems.forEach(nav => nav.classList.remove('active'));
             item.classList.add('active');
+
+            // Deactivate strategy items
+            strategyItems.forEach(s => s.classList.remove('active'));
+
+            // Hide config section when switching to Dashboard
+            if (configSection) {
+                configSection.style.display = 'none';
+            }
 
             // Show target page
             pages.forEach(page => {
@@ -139,7 +147,9 @@ function setupNavigation() {
 function setupStrategyNavigation() {
     const strategyItems = document.querySelectorAll('.strategy-item');
     const strategySelect = document.getElementById('strategyType');
-    const headerSymbolSelect = document.getElementById('headerSymbol');
+    const configSection = document.getElementById('configSection');
+    const resultsSection = document.getElementById('results');
+    const navItems = document.querySelectorAll('.nav-item[data-page]');
 
     strategyItems.forEach(item => {
         item.addEventListener('click', (e) => {
@@ -147,6 +157,9 @@ function setupStrategyNavigation() {
             const strategyType = item.getAttribute('data-strategy');
 
             console.log('Clicked strategy:', strategyType);
+
+            // Deactivate Dashboard nav item
+            navItems.forEach(nav => nav.classList.remove('active'));
 
             // Update active state (only for strategy items)
             strategyItems.forEach(s => s.classList.remove('active'));
@@ -157,110 +170,26 @@ function setupStrategyNavigation() {
                 strategySelect.value = strategyType;
                 updateStrategyFields(strategyType);
 
-                // Sync header symbol with strategy's symbol field
-                syncSymbolToHeader(strategyType);
+                // Show config section, hide results
+                if (configSection) {
+                    configSection.style.display = 'block';
+                }
+                if (resultsSection) {
+                    resultsSection.style.display = 'none';
+                }
             }
         });
     });
 }
 
-/**
- * Sync symbol field to header based on strategy type
- */
-function syncSymbolToHeader(strategyType) {
-    const headerSymbol = document.getElementById('headerSymbol');
-    let symbolValue = 'AAPL'; // default
-
-    switch(strategyType) {
-        case 'dca':
-            symbolValue = document.getElementById('symbol')?.value || 'AAPL';
-            break;
-        case 'buy_hold':
-            symbolValue = document.getElementById('buyHoldSymbol')?.value || 'AAPL';
-            break;
-        case 'infinite_buy':
-            symbolValue = document.getElementById('infiniteBuySymbol')?.value || 'AAPL';
-            break;
-        case 'seven_split':
-            symbolValue = document.getElementById('sevenSplitSymbol')?.value || 'AAPL';
-            break;
-        default:
-            symbolValue = document.getElementById('technicalSymbol')?.value || 'AAPL';
-    }
-
-    if (headerSymbol) {
-        headerSymbol.value = symbolValue;
-    }
-}
 
 /**
  * Setup settings panel open/close
  */
 function setupSettingsPanel() {
-    const settingsBtn = document.getElementById('settingsBtn');
-    const settingsPanel = document.getElementById('settingsPanel');
-    const closeBtn = document.getElementById('closeSettings');
-
-    settingsBtn.addEventListener('click', () => {
-        settingsPanel.classList.add('open');
-    });
-
-    closeBtn.addEventListener('click', () => {
-        settingsPanel.classList.remove('open');
-    });
-
-    // Close on click outside
-    document.addEventListener('click', (e) => {
-        if (!settingsPanel.contains(e.target) &&
-            e.target !== settingsBtn &&
-            !settingsBtn.contains(e.target) &&
-            settingsPanel.classList.contains('open')) {
-            settingsPanel.classList.remove('open');
-        }
-    });
+    // No longer needed as config section is part of main content
 }
 
-/**
- * Sync header symbol selector with strategy fields
- */
-function setupSymbolSync() {
-    const headerSymbol = document.getElementById('headerSymbol');
-    const strategyType = document.getElementById('strategyType');
-
-    // Update strategy fields when header symbol changes
-    headerSymbol.addEventListener('change', (e) => {
-        const symbol = e.target.value;
-        const strategy = strategyType.value;
-
-        // Update appropriate symbol field based on strategy
-        if (strategy === 'dca') {
-            document.getElementById('symbol').value = symbol;
-        } else if (strategy === 'buy_hold') {
-            document.getElementById('buyHoldSymbol').value = symbol;
-        } else if (strategy === 'infinite_buy') {
-            document.getElementById('infiniteBuySymbol').value = symbol;
-        } else if (strategy === 'seven_split') {
-            document.getElementById('sevenSplitSymbol').value = symbol;
-        } else {
-            document.getElementById('technicalSymbol').value = symbol;
-        }
-    });
-
-    // Update header symbol when strategy symbol fields change
-    const symbolFields = [
-        'symbol', 'technicalSymbol', 'buyHoldSymbol',
-        'infiniteBuySymbol', 'sevenSplitSymbol'
-    ];
-
-    symbolFields.forEach(fieldId => {
-        const field = document.getElementById(fieldId);
-        if (field) {
-            field.addEventListener('change', (e) => {
-                headerSymbol.value = e.target.value;
-            });
-        }
-    });
-}
 
 /**
  * Setup strategy change handler
@@ -269,20 +198,6 @@ function setupStrategyChange() {
     const select = document.getElementById('strategyType');
     select.addEventListener('change', (e) => {
         updateStrategyFields(e.target.value);
-
-        // Sync header symbol with new strategy's symbol field
-        const headerSymbol = document.getElementById('headerSymbol').value;
-        if (e.target.value === 'dca') {
-            document.getElementById('symbol').value = headerSymbol;
-        } else if (e.target.value === 'buy_hold') {
-            document.getElementById('buyHoldSymbol').value = headerSymbol;
-        } else if (e.target.value === 'infinite_buy') {
-            document.getElementById('infiniteBuySymbol').value = headerSymbol;
-        } else if (e.target.value === 'seven_split') {
-            document.getElementById('sevenSplitSymbol').value = headerSymbol;
-        } else {
-            document.getElementById('technicalSymbol').value = headerSymbol;
-        }
     });
 }
 
@@ -305,11 +220,9 @@ function updateStrategyFields(strategyType) {
             document.getElementById('dcaFields').style.display = 'block';
             break;
         case 'sma_crossover':
-            document.getElementById('technicalFields').style.display = 'block';
             document.getElementById('smaFields').style.display = 'block';
             break;
         case 'rsi':
-            document.getElementById('technicalFields').style.display = 'block';
             document.getElementById('rsiFields').style.display = 'block';
             break;
         case 'buy_hold':
@@ -478,9 +391,6 @@ async function runBacktest() {
     document.getElementById('loading').style.display = 'block';
     document.getElementById('runButton').disabled = true;
 
-    // Close settings panel
-    document.getElementById('settingsPanel').classList.remove('open');
-
     try {
         // Get form data
         const formData = new FormData(document.getElementById('backtestForm'));
@@ -506,14 +416,14 @@ async function runBacktest() {
                 break;
             case 'sma_crossover':
                 parameters = {
-                    symbol: formData.get('technicalSymbol'),
+                    symbol: formData.get('smaSymbol'),
                     short_window: parseInt(formData.get('shortWindow')),
                     long_window: parseInt(formData.get('longWindow'))
                 };
                 break;
             case 'rsi':
                 parameters = {
-                    symbol: formData.get('technicalSymbol'),
+                    symbol: formData.get('rsiSymbol'),
                     period: parseInt(formData.get('rsiPeriod')),
                     oversold: parseInt(formData.get('oversold')),
                     overbought: parseInt(formData.get('overbought'))
@@ -598,6 +508,7 @@ function displayResults(result) {
         return;
     }
 
+    // Keep config section visible
     const metrics = result.metrics;
 
     // Update performance summary
@@ -661,8 +572,8 @@ function displayResults(result) {
     // Show results section
     document.getElementById('results').style.display = 'block';
 
-    // Scroll to results
-    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /**
@@ -673,8 +584,8 @@ function renderTradesTable(trades) {
     tbody.innerHTML = '';
 
     const sideTranslation = {
-        'buy': 'BUY',
-        'sell': 'SELL'
+        'buy': '매수',
+        'sell': '매도'
     };
 
     trades.forEach(trade => {
@@ -703,6 +614,6 @@ function renderTradesTable(trades) {
  */
 function showError(message) {
     const errorDiv = document.getElementById('error');
-    errorDiv.textContent = 'Error: ' + message;
+    errorDiv.textContent = '오류: ' + message;
     errorDiv.style.display = 'block';
 }
